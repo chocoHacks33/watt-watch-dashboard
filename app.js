@@ -63,11 +63,16 @@ function renderSummary(items) {
     `${(summary.peak.kwh - summary.dailyAverage).toFixed(1)} kWh above the daily average.`;
 }
 
+function usageWidths(items) {
+  const peak = items.reduce((max, item) => Math.max(max, item.kwh), 0);
+  return items.map(item => peak ? Math.round(item.kwh / peak * 100) : 0);
+}
+
 function renderReadings(items) {
   const list = document.querySelector("#readings-list");
-  const peakUsage = Math.max(...items.map((reading) => reading.kwh), 1);
+  const widths = usageWidths(items);
 
-  list.replaceChildren(...items.map((reading) => {
+  list.replaceChildren(...items.map((reading, index) => {
     const row = document.createElement("article");
     row.className = "reading-row";
 
@@ -82,7 +87,7 @@ function renderReadings(items) {
     meter.className = "usage-meter";
     meter.setAttribute("aria-hidden", "true");
     const fill = document.createElement("span");
-    fill.style.width = `${Math.round((reading.kwh / peakUsage) * 100)}%`;
+    fill.style.width = `${widths[index]}%`;
     meter.append(fill);
     const label = document.createElement("span");
     label.textContent = reading.appliance;
@@ -116,6 +121,7 @@ if (typeof module !== "undefined") {
     formatDate,
     parseLocalDate,
     readings,
+    usageWidths,
     summarizeReadings
   };
 }
