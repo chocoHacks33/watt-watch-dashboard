@@ -49,6 +49,7 @@ function renderSummary(items) {
   document.querySelector("#daily-average").textContent = `${summary.dailyAverage.toFixed(1)} kWh`;
 
   if (!summary.peak) {
+    document.querySelector("#insight-copy").textContent = "No readings to compare.";
     document.querySelector("#peak-day").textContent = "No data";
     document.querySelector("#peak-detail").textContent = "Add a reading to begin";
     return;
@@ -115,6 +116,7 @@ if (typeof module !== "undefined") {
     formatCurrency,
     formatDate,
     parseLocalDate,
+    renderSummary,
     readings,
     summarizeReadings
   };
