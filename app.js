@@ -17,6 +17,10 @@ function formatDate(value, options = { weekday: "short", day: "numeric", month: 
   return new Intl.DateTimeFormat("en-SG", options).format(parseLocalDate(value));
 }
 
+function rateLabel(kwh, cost) {
+  return kwh > 0 ? (100 * cost / kwh).toFixed(2) + " cents/kWh" : "Rate unavailable";
+}
+
 function formatCurrency(value) {
   return new Intl.NumberFormat("en-SG", {
     style: "currency",
@@ -44,6 +48,7 @@ function summarizeReadings(items) {
 
 function renderSummary(items) {
   const summary = summarizeReadings(items);
+  document.querySelector("#rate").textContent = rateLabel(summary.totalKwh, summary.totalCost);
   document.querySelector("#total-kwh").textContent = `${summary.totalKwh.toFixed(1)} kWh`;
   document.querySelector("#total-cost").textContent = formatCurrency(summary.totalCost);
   document.querySelector("#daily-average").textContent = `${summary.dailyAverage.toFixed(1)} kWh`;
@@ -112,6 +117,7 @@ if (typeof document !== "undefined") {
 
 if (typeof module !== "undefined") {
   module.exports = {
+    rateLabel,
     formatCurrency,
     formatDate,
     parseLocalDate,
