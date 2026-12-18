@@ -101,7 +101,20 @@ function renderReadings(items) {
     `${items.length} ${items.length === 1 ? "day" : "days"}`;
 }
 
+function dayPattern(items) {
+  const groups = [[], []];
+  for (const item of items) {
+    const day = parseLocalDate(item.date).getDay();
+    groups[day === 0 || day === 6 ? 1 : 0].push(item);
+  }
+  const averages = groups.map(group => group.length
+    ? summarizeReadings(group).dailyAverage.toFixed(1) + " kWh/day"
+    : "n/a");
+  return "Weekdays: " + averages[0] + " | Weekends: " + averages[1];
+}
+
 function init() {
+  document.querySelector("#pattern").textContent = dayPattern(readings);
   renderSummary(readings);
   renderReadings(readings);
 }
@@ -114,6 +127,7 @@ if (typeof module !== "undefined") {
   module.exports = {
     formatCurrency,
     formatDate,
+    dayPattern,
     parseLocalDate,
     readings,
     summarizeReadings
