@@ -42,8 +42,16 @@ function summarizeReadings(items) {
   };
 }
 
+function missingDays(items) {
+  const days = [...new Set(items.map(row => row.date))].sort();
+  if (!days.length) return 'No dates';
+  const span = (Date.parse(days.at(-1)) - Date.parse(days[0])) / 86400000 + 1;
+  return 'Missing days in range: ' + (span - days.length);
+}
+
 function renderSummary(items) {
   const summary = summarizeReadings(items);
+  document.querySelector("#missing-days").textContent = missingDays(items);
   document.querySelector("#total-kwh").textContent = `${summary.totalKwh.toFixed(1)} kWh`;
   document.querySelector("#total-cost").textContent = formatCurrency(summary.totalCost);
   document.querySelector("#daily-average").textContent = `${summary.dailyAverage.toFixed(1)} kWh`;
@@ -112,6 +120,7 @@ if (typeof document !== "undefined") {
 
 if (typeof module !== "undefined") {
   module.exports = {
+    missingDays,
     formatCurrency,
     formatDate,
     parseLocalDate,
