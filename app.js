@@ -42,8 +42,15 @@ function summarizeReadings(items) {
   };
 }
 
+function monthlyEstimate(items) {
+  if (!items.length) return 'No estimate';
+  const daily = summarizeReadings(items).totalCost / items.length;
+  return '30 days at this pace: ' + formatCurrency(30 * daily);
+}
+
 function renderSummary(items) {
   const summary = summarizeReadings(items);
+  document.querySelector("#monthly-estimate").textContent = monthlyEstimate(items);
   document.querySelector("#total-kwh").textContent = `${summary.totalKwh.toFixed(1)} kWh`;
   document.querySelector("#total-cost").textContent = formatCurrency(summary.totalCost);
   document.querySelector("#daily-average").textContent = `${summary.dailyAverage.toFixed(1)} kWh`;
@@ -112,6 +119,7 @@ if (typeof document !== "undefined") {
 
 if (typeof module !== "undefined") {
   module.exports = {
+    monthlyEstimate,
     formatCurrency,
     formatDate,
     parseLocalDate,
