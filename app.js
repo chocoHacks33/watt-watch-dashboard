@@ -42,8 +42,15 @@ function summarizeReadings(items) {
   };
 }
 
+function peakShare(items) {
+  const { peak, totalKwh } = summarizeReadings(items);
+  if (!totalKwh) return 'No usage';
+  return (100 * peak.kwh / totalKwh).toFixed(1) + '% of total usage';
+}
+
 function renderSummary(items) {
   const summary = summarizeReadings(items);
+  document.querySelector("#peak-share").textContent = peakShare(items);
   document.querySelector("#total-kwh").textContent = `${summary.totalKwh.toFixed(1)} kWh`;
   document.querySelector("#total-cost").textContent = formatCurrency(summary.totalCost);
   document.querySelector("#daily-average").textContent = `${summary.dailyAverage.toFixed(1)} kWh`;
@@ -112,6 +119,7 @@ if (typeof document !== "undefined") {
 
 if (typeof module !== "undefined") {
   module.exports = {
+    peakShare,
     formatCurrency,
     formatDate,
     parseLocalDate,
