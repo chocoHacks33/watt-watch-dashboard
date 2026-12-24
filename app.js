@@ -42,8 +42,18 @@ function summarizeReadings(items) {
   };
 }
 
+function latestChange(items) {
+  const [latest, prior] = [...items].sort((a, b) => b.date.localeCompare(a.date));
+  if (!prior || Date.parse(latest.date) - Date.parse(prior.date) !== 86400000) {
+    return 'No consecutive latest days';
+  }
+  const delta = latest.kwh - prior.kwh;
+  return 'Latest vs previous day: ' + (delta > 0 ? '+' : '') + delta.toFixed(1) + ' kWh';
+}
+
 function renderSummary(items) {
   const summary = summarizeReadings(items);
+  document.querySelector("#latest-change").textContent = latestChange(items);
   document.querySelector("#total-kwh").textContent = `${summary.totalKwh.toFixed(1)} kWh`;
   document.querySelector("#total-cost").textContent = formatCurrency(summary.totalCost);
   document.querySelector("#daily-average").textContent = `${summary.dailyAverage.toFixed(1)} kWh`;
@@ -112,6 +122,7 @@ if (typeof document !== "undefined") {
 
 if (typeof module !== "undefined") {
   module.exports = {
+    latestChange,
     formatCurrency,
     formatDate,
     parseLocalDate,
